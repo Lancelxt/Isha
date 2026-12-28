@@ -64,7 +64,7 @@ ${message}
           <!-- Header Banner -->
           <div style="background: linear-gradient(135deg, #D45C2A 0%, #F5A623 100%); padding: 2rem; text-align: center; color: #FFFFFF;">
             <h1 style="margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.02em;">New Project Lead Captured!</h1>
-            <p style="margin: 0.5rem 0 0 0; font-size: 14px; opacity: 0.9;">ISHA Signage Studio Leads</p>
+            <p style="margin: 0.5rem 0 0 0; font-size: 14px; opacity: 0.9;">Isha Signages Studio Leads</p>
           </div>
           
           <!-- Content Body -->
@@ -123,8 +123,8 @@ ${message}
             Authorization: `Bearer ${RESEND_API_KEY}`,
           },
           body: JSON.stringify({
-            from: 'ISHA Signage Leads <onboarding@resend.dev>',
-            to: 'hello@ishasigns.com',
+            from: 'Isha Signages Leads <onboarding@resend.dev>',
+            to: process.env.CONTACT_EMAIL || 'ishasignages11@gmail.com',
             subject: `🔥 New Signage Inquiry: ${name} [${signageType}]`,
             html: emailHtml,
           }),

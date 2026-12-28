@@ -303,7 +303,7 @@ export default function CTA({ id }: { id?: string }) {
                 lineHeight: 1.6,
                 maxWidth: '520px'
               }}>
-                Have an ambitious signage vision? Partner with Mumbai&apos;s premier Web3D signage developers. Share your project requirements and receive a comprehensive material proposal, visual wireframes, and pricing.
+                Have an ambitious signage vision? Partner with Ambikapur&apos;s premier Web3D signage developers. Share your project requirements and receive a comprehensive material proposal, visual wireframes, and pricing.
               </p>
             </div>
 
@@ -315,12 +315,31 @@ export default function CTA({ id }: { id?: string }) {
               marginTop: '1.5rem',
             }}>
               {[
-                { icon: <Phone size={20} style={{ color: 'var(--primary-orange)' }} />, label: 'Call Studio Inbox', value: '+91 98765 43210' },
-                { icon: <Mail size={20} style={{ color: 'var(--primary-orange)' }} />, label: 'Write Proposal Mail', value: 'hello@ishasigns.com' },
-                { icon: <MapPin size={20} style={{ color: 'var(--primary-orange)' }} />, label: 'Design Lab Location', value: 'Mumbai, Maharashtra, India' }
+                {
+                  icon: <Phone size={20} style={{ color: 'var(--primary-orange)' }} />,
+                  label: 'Call Studio Inbox',
+                  value: '+91 62650 95664',
+                  href: 'tel:+916265095664'
+                },
+                {
+                  icon: <Mail size={20} style={{ color: 'var(--primary-orange)' }} />,
+                  label: 'Write Proposal Mail',
+                  value: 'ishasignages11@gmail.com',
+                  href: 'mailto:ishasignages11@gmail.com'
+                },
+                {
+                  icon: <MapPin size={20} style={{ color: 'var(--primary-orange)' }} />,
+                  label: 'Design Lab Location',
+                  value: 'Sai Mandir Road, Ambikapur, Chhattisgarh 497001',
+                  href: 'https://www.google.com/maps?q=23.143530926136457,83.1698162288358',
+                  external: true
+                }
               ].map((item, index) => (
-                <div
+                <a
                   key={index}
+                  href={item.href}
+                  target={item.external ? '_blank' : undefined}
+                  rel={item.external ? 'noopener noreferrer' : undefined}
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -331,6 +350,7 @@ export default function CTA({ id }: { id?: string }) {
                     border: '1px solid var(--glass-border)',
                     boxShadow: 'var(--shadow-sm)',
                     maxWidth: '420px',
+                    textDecoration: 'none',
                   }}
                 >
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{item.icon}</div>
@@ -342,7 +362,7 @@ export default function CTA({ id }: { id?: string }) {
                       {item.value}
                     </p>
                   </div>
-                </div>
+                </a>
               ))}
             </div>
           </motion.div>
@@ -485,7 +505,7 @@ export default function CTA({ id }: { id?: string }) {
                       <input
                         type="tel"
                         name="phone"
-                        placeholder="+91 98765 43210"
+                        placeholder="+91 62650 95664"
                         value={formData.phone}
                         onChange={handleChange}
                         disabled={status.submitting}
