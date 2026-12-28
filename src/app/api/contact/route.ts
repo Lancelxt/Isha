@@ -21,66 +21,28 @@ export async function POST(request: Request) {
       );
     }
 
-    const WORDPRESS_URL = process.env.NEXT_PUBLIC_WORDPRESS_URL || 'http://localhost:8080';
-    
-    // 1. Persist to WordPress Database as a "Comment" lead
-    // Attached to post ID 1 (default Hello World post in any fresh WP setup)
-    const wpCommentBody = {
-      post: 1,
-      author_name: name,
-      author_email: email,
-      content: `
-[LEAD INQUIRY FORM SUBMISSION]
-📞 Phone: ${phone || 'Not provided'}
-🏷️ Signage Type: ${signageType}
-💬 Project Details:
-${message}
-      `.trim()
-    };
-
-    let wpSaved = false;
-    let wpErrorMsg = '';
-
-    try {
-      const wpResponse = await fetch(`${WORDPRESS_URL}/wp-json/wp/v2/comments`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(wpCommentBody),
-      });
-
-      if (wpResponse.ok) {
-        wpSaved = true;
-      } else {
-        const errText = await wpResponse.text();
-        wpErrorMsg = `WordPress returned status ${wpResponse.status}: ${errText}`;
-        console.warn('WordPress leads database warning:', wpErrorMsg);
-      }
-    } catch (wpError: any) {
-      wpErrorMsg = wpError?.message || 'Connection failed';
-      console.error('Failed to connect to WordPress database:', wpError);
+    const RESEND_API_KEY = process.env.RESEND_API_KEY;
+    if (!RESEND_API_KEY) {
+      console.error('[Resend API] RESEND_API_KEY environment variable is not defined.');
+      return NextResponse.json(
+        { success: false, error: 'Email service is not configured yet.' },
+        { status: 503 }
+      );
     }
 
-    // 2. Trigger Resend Email Notification (Optional - if key exists)
-    const RESEND_API_KEY = process.env.RESEND_API_KEY;
-    let emailSent = false;
-    let emailErrorMsg = '';
+    const safeName = escapeHtml(String(name));
+    const safeEmail = escapeHtml(String(email));
+    const safePhone = phone ? escapeHtml(String(phone)) : 'Not provided';
+    const safeSignageType = escapeHtml(String(signageType || 'Custom Signage'));
+    const safeMessage = escapeHtml(String(message)).replace(/\r?\n/g, '<br />');
+    const telHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, '')}` : '';
+    const submittedAt = new Intl.DateTimeFormat('en-IN', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Kolkata',
+    }).format(new Date());
 
-    if (RESEND_API_KEY) {
-      const safeName = escapeHtml(String(name));
-      const safeEmail = escapeHtml(String(email));
-      const safePhone = phone ? escapeHtml(String(phone)) : 'Not provided';
-      const safeSignageType = escapeHtml(String(signageType || 'Custom Signage'));
-      const safeMessage = escapeHtml(String(message)).replace(/\r?\n/g, '<br />');
-      const telHref = phone ? `tel:${String(phone).replace(/[^+\d]/g, '')}` : '';
-      const submittedAt = new Intl.DateTimeFormat('en-IN', {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone: 'Asia/Kolkata',
-      }).format(new Date());
-
-      const emailHtml = `
+    const emailHtml = `
         <!DOCTYPE html>
         <html lang="en">
         <head>
@@ -162,9 +124,7 @@ ${message}
                             <a href="mailto:${safeEmail}?subject=${encodeURIComponent(`Re: Your ${signageType} Inquiry - Isha Signages`)}" style="display: inline-block; background-color: #D45C2A; background: linear-gradient(135deg, #D45C2A 0%, #F5A623 100%); color: #FFFFFF; padding: 13px 24px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 600; margin: 4px;">
                               Reply to ${safeName}
                             </a>
-                            <a href="${WORDPRESS_URL}/wp-admin/edit-comments.php" style="display: inline-block; background-color: #F5EFE8; color: #1E1E2A; padding: 13px 22px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 600; margin: 4px; border: 1px solid #E6DDD0;">
-                              View in WordPress
-                            </a>
+                            ${telHref ? `<a href="${telHref}" style="display: inline-block; background-color: #F5EFE8; color: #1E1E2A; padding: 13px 22px; border-radius: 999px; text-decoration: none; font-size: 14px; font-weight: 600; margin: 4px; border: 1px solid #E6DDD0;">Call ${safePhone}</a>` : ''}
                           </td>
                         </tr>
                       </table>
@@ -186,45 +146,34 @@ ${message}
         </html>
       `;
 
-      try {
-        const resendResponse = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${RESEND_API_KEY}`,
-          },
-          body: JSON.stringify({
-            from: 'Isha Signages Leads <onboarding@resend.dev>',
-            to: process.env.CONTACT_EMAIL || 'ishasignages11@gmail.com',
-            replyTo: email,
-            subject: `New Signage Inquiry: ${name} [${signageType}]`,
-            html: emailHtml,
-          }),
-        });
+    const resendResponse = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${RESEND_API_KEY}`,
+      },
+      body: JSON.stringify({
+        from: 'Isha Signages Leads <onboarding@resend.dev>',
+        to: process.env.CONTACT_EMAIL || 'ishasignages11@gmail.com',
+        replyTo: email,
+        subject: `New Signage Inquiry: ${name} [${signageType}]`,
+        html: emailHtml,
+      }),
+    });
 
-        if (resendResponse.ok) {
-          emailSent = true;
-        } else {
-          const errText = await resendResponse.text();
-          emailErrorMsg = `Resend API returned status ${resendResponse.status}: ${errText}`;
-          console.error(emailErrorMsg);
-        }
-      } catch (emailError: any) {
-        emailErrorMsg = emailError?.message || 'Connection failed';
-        console.error('Failed to send lead email via Resend:', emailError);
-      }
-    } else {
-      console.log('[Resend API] Skipping email notification. RESEND_API_KEY environment variable is not defined.');
+    if (!resendResponse.ok) {
+      const errText = await resendResponse.text();
+      console.error(`Resend API returned status ${resendResponse.status}: ${errText}`);
+      return NextResponse.json(
+        { success: false, error: 'Failed to send inquiry email. Please try again.' },
+        { status: 502 }
+      );
     }
 
-    // Success response
     return NextResponse.json({
       success: true,
       message: 'Your inquiry has been submitted successfully!',
-      wpSaved,
-      emailSent,
-      wpError: wpSaved ? undefined : wpErrorMsg,
-      emailError: emailSent || !RESEND_API_KEY ? undefined : emailErrorMsg
+      emailSent: true,
     });
 
   } catch (error: any) {
