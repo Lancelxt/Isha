@@ -111,7 +111,7 @@ export default function Footer() {
             }}
           >
             <a
-              href="tel:+919876543210"
+              href="tel:+916265095664"
               style={{
                 color: "var(--text-primary)",
                 textDecoration: "none",
@@ -119,17 +119,17 @@ export default function Footer() {
                 fontWeight: 500,
               }}
             >
-              +91 98765 43210
+              +91 62650 95664
             </a>
             <a
-              href="mailto:hello@ishasigns.com"
+              href="mailto:ishasignages11@gmail.com"
               style={{
                 color: "var(--text-secondary)",
                 textDecoration: "none",
                 fontSize: "0.875rem",
               }}
             >
-              hello@ishasigns.com
+              ishasignages11@gmail.com
             </a>
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function Footer() {
               margin: 0,
             }}
           >
-            © 2026 ISHA Signage. All rights reserved.
+            © 2026 Isha Signages. All rights reserved.
           </p>
         </div>
       </div>

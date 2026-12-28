@@ -20,12 +20,12 @@ const bricolage = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "ISHA Signage | Premium Signage Solutions in Mumbai",
+  title: "Isha Signages | Premium Signage Solutions in Ambikapur",
   description: "Transform your brand presence with stunning 3D signage, neon displays, LED signs, and cutting-edge sign solutions. Get a free quote today!",
-  keywords: ["signage", "LED signs", "neon signs", "3D letters", "acrylic signs", "Mumbai", "signage company"],
-  authors: [{ name: "ISHA Signage" }],
+  keywords: ["signage", "LED signs", "neon signs", "3D letters", "acrylic signs", "Ambikapur", "Chhattisgarh", "Isha Signages"],
+  authors: [{ name: "Isha Signages" }],
   openGraph: {
-    title: "ISHA Signage | Premium Signage Solutions",
+    title: "Isha Signages | Premium Signage Solutions",
     description: "Crafting memories in signage. Transform your brand with stunning 3D signs, LED displays, and neon signage.",
     type: "website",
   },
